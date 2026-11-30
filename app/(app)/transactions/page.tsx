@@ -535,6 +535,8 @@ export default function TransactionsPage() {
                 {rows.map((row) => {
                   const meta = TYPE_META[row.txn_type];
                   const Icon = meta.icon;
+                  const loanPayment = row.code.startsWith('LOANPAY-');
+                  const loanPaymentOut = loanPayment && !!row.source_account_id;
                   return (
                     <TableRow key={row.id}>
                       <TableCell className="whitespace-nowrap text-slate-500">
@@ -543,7 +545,7 @@ export default function TransactionsPage() {
                       <TableCell>
                         <span className={`inline-flex items-center gap-1 text-xs font-medium ${meta.tone}`}>
                           <Icon className="h-3.5 w-3.5" />
-                          {TXN_TYPE_LABELS[row.txn_type]}
+                          {loanPayment ? (loanPaymentOut ? 'Trả nợ vay' : 'Thu nợ cho vay') : TXN_TYPE_LABELS[row.txn_type]}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -560,7 +562,7 @@ export default function TransactionsPage() {
                               {accountById.get(row.source_account_id)?.name ?? '—'}
                             </Badge>
                           )}
-                          {row.target_account_id && row.txn_type === 'transfer' && (
+                          {row.target_account_id && (row.txn_type === 'transfer' || loanPayment) && (
                             <Badge variant="outline" className="font-normal">
                               → {accountById.get(row.target_account_id)?.name ?? '—'}
                             </Badge>
@@ -569,18 +571,18 @@ export default function TransactionsPage() {
                       </TableCell>
                       <TableCell
                         className={`whitespace-nowrap text-right font-semibold tabular-nums ${
-                          row.txn_type === 'income'
+                          row.txn_type === 'income' || (loanPayment && !loanPaymentOut)
                             ? 'text-emerald-600'
-                            : row.txn_type === 'expense'
+                            : row.txn_type === 'expense' || loanPaymentOut
                               ? 'text-rose-600'
                               : 'text-slate-700'
                         }`}
                       >
-                        {row.txn_type === 'income' ? '+' : row.txn_type === 'expense' ? '−' : ''}
+                        {row.txn_type === 'income' || (loanPayment && !loanPaymentOut) ? '+' : row.txn_type === 'expense' || loanPaymentOut ? '−' : ''}
                         {formatVND(row.amount)}
                       </TableCell>
                       <TableCell>
-                        <DropdownMenu>
+                        {!loanPayment && <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8">
                               <MoreHorizontal className="h-4 w-4" />
@@ -616,7 +618,7 @@ export default function TransactionsPage() {
                               Xóa
                             </DropdownMenuItem>
                           </DropdownMenuContent>
-                        </DropdownMenu>
+                        </DropdownMenu>}
                       </TableCell>
                     </TableRow>
                   );

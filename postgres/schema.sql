@@ -904,6 +904,7 @@ declare
   v_limit numeric(20,2);
   v_paid numeric(20,2);
   v_entry uuid;
+  v_transaction uuid;
   v_lines jsonb;
 begin
   if v_user is null then raise exception 'AUTH_REQUIRED'; end if;
@@ -946,7 +947,15 @@ begin
     if p_principal > 0 then v_lines := v_lines || jsonb_build_array(jsonb_build_object('account_id', v_principal_gl, 'dc', 'credit', 'amount', p_principal)); end if;
     if p_interest > 0 then v_lines := v_lines || jsonb_build_array(jsonb_build_object('account_id', v_interest_gl, 'dc', 'credit', 'amount', p_interest)); end if;
   end if;
-  v_entry := post_journal_entry(p_date, 'Thanh toán công nợ: ' || v_loan.name, null, v_lines);
+  insert into transactions(user_id, code, txn_date, posting_date, txn_type,
+    source_account_id, target_account_id, amount, currency, counterparty, description, status)
+  values (v_user, 'LOANPAY-' || replace(gen_random_uuid()::text, '-', ''), p_date, p_date, 'adjustment',
+    case when v_loan.direction = 'borrowed' then p_account_id end,
+    case when v_loan.direction = 'lent' then p_account_id end,
+    p_principal + p_interest, 'VND', v_loan.name,
+    case when v_loan.direction = 'borrowed' then 'Trả nợ vay: ' else 'Thu nợ cho vay: ' end || v_loan.name,
+    'posted') returning id into v_transaction;
+  v_entry := post_journal_entry(p_date, 'Thanh toán công nợ: ' || v_loan.name, v_transaction, v_lines);
   if p_payment_id is null then
     insert into loan_payments(user_id, loan_id, account_id, journal_entry_id, payment_date, principal_amt, interest_amt)
     values (v_user, p_loan_id, p_account_id, v_entry, p_date, p_principal, p_interest);

@@ -89,6 +89,14 @@ async function handle(request: NextRequest, table: string, method: 'GET' | 'POST
         const result = await client.query(`insert into ${ident(table)} (${keys.map(ident).join(',')}) values (${keys.map((_, i) => `$${i + 1}`).join(',')}) returning *`, params);
         return { rows: result.rows, count: null };
       }
+      if (table === 'transactions') {
+        const selected = await client.query(`select id from transactions${sql}`, values);
+        if (selected.rows.length) {
+          const linked = await client.query("select 1 from transactions where id = any($1::uuid[]) and code like 'LOANPAY-%' limit 1",
+            [selected.rows.map(row => row.id)]);
+          if (linked.rowCount) throw new Error('Giao dịch thanh toán khoản vay được quản lý tại Công nợ, không sửa hoặc xóa tại đây');
+        }
+      }
       if (method === 'PATCH') {
         const payload = body.payload as Record<string, unknown>;
         const keys = Object.keys(payload).filter(key => key !== 'user_id' && key !== 'id');
