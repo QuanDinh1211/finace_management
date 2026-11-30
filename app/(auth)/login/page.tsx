@@ -19,7 +19,7 @@ export default function LoginPage() {
   useEffect(() => {
     const db = createClient();
     db.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace('/dashboard');
+      if (data.session) router.replace('/business');
     });
   }, [router]);
 
@@ -56,13 +56,11 @@ export default function LoginPage() {
     }
 
     if (mode === 'signup') {
-      // Email confirmation is off: a session is created immediately and the
-      // onboarding trigger has seeded the chart of accounts + categories.
-      setInfo('Tạo tài khoản thành công! Đang chuyển đến tổng quan...');
-      router.replace('/dashboard');
+      setInfo('Tạo tài khoản thành công! Hãy khai báo doanh nghiệp để bắt đầu.');
+      router.replace('/business');
       router.refresh();
     } else {
-      router.replace('/dashboard');
+      router.replace('/business');
       router.refresh();
     }
   }
@@ -75,14 +73,14 @@ export default function LoginPage() {
           <div className="rounded-lg bg-emerald-500 p-2">
             <Wallet className="h-6 w-6 text-white" />
           </div>
-          <span className="text-xl font-semibold">Tài Chính Pro</span>
+          <span className="text-xl font-semibold">Kế toán Doanh nghiệp</span>
         </div>
         <div className="space-y-8">
           <h1 className="text-4xl font-bold leading-tight">
-            Hệ thống quản lý tài chính cá nhân chuyên nghiệp
+            Quản lý kế toán cho một doanh nghiệp
           </h1>
           <p className="text-lg text-slate-300">
-            Kế toán kép chuẩn mực, báo cáo chính xác đến từng đồng.
+            Lập chứng từ, ghi sổ kép và theo dõi phát sinh theo tài khoản.
           </p>
           <div className="space-y-5">
             {[

@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/db/client';
 import { AuthProvider } from '@/lib/auth-context';
-import { Loader2, LogOut, Wallet } from 'lucide-react';
+import { Loader2, LogOut, Building2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,34 +16,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import {
-  LayoutDashboard,
-  ArrowLeftRight,
-  Landmark,
-  BookOpen,
-  Building2,
-  HandCoins,
-  TrendingUp,
-  PiggyBank,
-  Target,
-  FileBarChart,
-  FolderOpen,
-  Settings,
-} from 'lucide-react';
-
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
-  { href: '/transactions', label: 'Giao dịch', icon: ArrowLeftRight },
-  { href: '/accounts', label: 'Tài khoản', icon: Landmark },
-  { href: '/accounting', label: 'Kế toán', icon: BookOpen },
-  { href: '/assets', label: 'Tài sản', icon: Building2 },
-  { href: '/loans', label: 'Công nợ', icon: HandCoins },
-  { href: '/investments', label: 'Đầu tư', icon: TrendingUp },
-  { href: '/budgets', label: 'Ngân sách', icon: PiggyBank },
-  { href: '/goals', label: 'Mục tiêu', icon: Target },
-  { href: '/reports', label: 'Báo cáo', icon: FileBarChart },
-  { href: '/documents', label: 'Chứng từ', icon: FolderOpen },
-  { href: '/settings', label: 'Cài đặt', icon: Settings },
+  { href: '/business', label: 'Kế toán DN', icon: Building2 },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -93,9 +67,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r bg-white md:flex">
           <div className="flex h-16 items-center gap-2.5 border-b px-5">
             <div className="rounded-lg bg-emerald-500 p-1.5">
-              <Wallet className="h-4 w-4 text-white" />
+              <Building2 className="h-4 w-4 text-white" />
             </div>
-            <span className="font-semibold text-slate-900">Tài Chính Pro</span>
+            <span className="font-semibold text-slate-900">Kế toán Doanh nghiệp</span>
           </div>
           <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
             {NAV_ITEMS.map((item) => {
@@ -125,9 +99,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-white/95 px-4 backdrop-blur md:px-8">
             <div className="flex items-center gap-2 md:hidden">
               <div className="rounded-md bg-emerald-500 p-1.5">
-                <Wallet className="h-4 w-4 text-white" />
+                <Building2 className="h-4 w-4 text-white" />
               </div>
-              <span className="font-semibold">Tài Chính Pro</span>
+              <span className="font-semibold">Kế toán DN</span>
             </div>
             <div className="hidden text-sm text-slate-500 md:block">
               {NAV_ITEMS.find((i) => pathname === i.href || pathname.startsWith(i.href + '/'))?.label ?? ''}
@@ -146,7 +120,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/settings">Cài đặt</Link>
+                  <Link href="/business">Doanh nghiệp</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut} className="text-red-600">

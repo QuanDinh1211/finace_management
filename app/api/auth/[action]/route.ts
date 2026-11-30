@@ -26,7 +26,7 @@ export async function POST(request: NextRequest, { params }: { params: { action:
       await withUser(id, async client => {
         await client.query('insert into app_users(id, email, password_hash) values ($1,$2,$3)', [id, email, passwordHash]);
         await client.query('insert into user_settings(id, display_name) values ($1,$2)', [id, email.split('@')[0]]);
-        await client.query('select initialize_user_finance($1)', [id]);
+        // Business chart of accounts is created after the company profile is saved.
       });
       await createSession(id);
       return NextResponse.json({ user: { id, email } });

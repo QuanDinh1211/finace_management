@@ -60,6 +60,7 @@ function projection(table: string, columns: string | undefined) {
 }
 
 async function handle(request: NextRequest, table: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE') {
+  if (process.env.APP_MODE !== 'personal') return NextResponse.json({ error: 'Chức năng tài chính cá nhân không dùng trong cơ sở dữ liệu doanh nghiệp.' }, { status: 410 });
   if (!TABLES.has(table)) return NextResponse.json({ error: 'Unknown table' }, { status: 404 });
   if (method !== 'GET' && READ_ONLY.has(table)) return NextResponse.json({ error: 'Read only' }, { status: 405 });
   try {

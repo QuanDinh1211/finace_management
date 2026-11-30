@@ -11,6 +11,7 @@ const FUNCTIONS: Record<string, { sql: string; keys: string[] }> = {
   record_loan_payment: { sql: 'select record_loan_payment($1::uuid,$2::uuid,$3::numeric,$4::numeric,$5::date,$6::uuid) as result', keys: ['p_loan_id', 'p_account_id', 'p_principal', 'p_interest', 'p_date', 'p_payment_id'] },
 };
 export async function POST(request: NextRequest, { params }: { params: { name: string } }) {
+  if (process.env.APP_MODE !== 'personal') return NextResponse.json({ error: 'Chức năng tài chính cá nhân không dùng trong cơ sở dữ liệu doanh nghiệp.' }, { status: 410 });
   const fn = FUNCTIONS[params.name];
   if (!fn) return NextResponse.json({ error: 'Unknown function' }, { status: 404 });
   try {
