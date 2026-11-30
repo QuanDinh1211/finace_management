@@ -2,7 +2,9 @@
 
 The local project database is initialized in `data/postgres` and listens on `127.0.0.1:5433`. Its connection URL is in `.env` and the admin password is in the ignored local file `data/postgres-password.txt`.
 
-After a reboot, start it with `powershell -ExecutionPolicy Bypass -File postgres/start.ps1`, then run `npm run dev`.
+After a reboot, run `npm run dev:local` from the project directory. It starts PostgreSQL, checks the connection to the personal `finance_management` database, then starts Next.js on port 3000. Stop the web server with Ctrl+C. If port 3000 is already in use, stop the old web server first or run `npm run dev:local -- -Port 3002`.
+
+For separate checks, use `npm run db:start` and `npm run db:check`.
 
 In pgAdmin, register a server using host `127.0.0.1`, port `5433`, maintenance database `postgres`, and username `finance_admin`. Copy the password from `data/postgres-password.txt` into pgAdmin's password field.
 

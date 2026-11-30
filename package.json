@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-local.ps1",
+    "db:start": "powershell -NoProfile -ExecutionPolicy Bypass -File postgres/start.ps1",
+    "db:check": "node postgres/check-connection.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
