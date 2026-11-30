@@ -19,7 +19,7 @@ export default function LoginPage() {
   useEffect(() => {
     const db = createClient();
     db.auth.getSession().then(({ data }) => {
-      if (data.session) router.replace('/business');
+      if (data.session) router.replace('/business/vouchers');
     });
   }, [router]);
 
@@ -57,10 +57,10 @@ export default function LoginPage() {
 
     if (mode === 'signup') {
       setInfo('Tạo tài khoản thành công! Hãy khai báo doanh nghiệp để bắt đầu.');
-      router.replace('/business');
+      router.replace('/business/profile');
       router.refresh();
     } else {
-      router.replace('/business');
+      router.replace('/business/vouchers');
       router.refresh();
     }
   }

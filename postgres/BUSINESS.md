@@ -4,6 +4,16 @@ Nhánh `feature/business-accounting` dùng cơ sở dữ liệu PostgreSQL riên
 
 Khởi tạo DB mới từ đầu: chạy `postgres/schema.sql`, sau đó `postgres/business.sql`. Tài khoản đăng nhập hiện tại đã được sao chép sang DB mới, không sao chép giao dịch hoặc số dư cá nhân. Đăng nhập lại vì phiên đăng nhập không được sao chép.
 
+Các mục trong menu:
+
+- **Chứng từ** (`/business/vouchers`): lập nháp, ghi sổ, xem định khoản.
+- **Khách hàng & NCC** (`/business/partners`): khai báo đối tượng giao dịch.
+- **Công nợ** (`/business/receivables`): số phải thu TK 131 và phải trả TK 331 theo đối tượng.
+- **Hệ thống tài khoản** (`/business/accounts`): xem và bổ sung tài khoản kế toán.
+- **Báo cáo phát sinh** (`/business/trial`): tổng hợp phát sinh Nợ/Có.
+- **Khóa sổ** (`/business/periods`): quản lý kỳ kế toán tháng.
+- **Doanh nghiệp** (`/business/profile`): thông tin pháp lý và năm tài chính.
+
 Luồng sử dụng:
 
 1. Khai báo thông tin doanh nghiệp; ứng dụng tạo một số tài khoản thông dụng để bắt đầu. Kiểm tra, bổ sung hệ thống tài khoản phù hợp với doanh nghiệp.

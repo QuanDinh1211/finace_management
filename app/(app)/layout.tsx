@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/db/client';
 import { AuthProvider } from '@/lib/auth-context';
-import { Loader2, LogOut, Building2 } from 'lucide-react';
+import { Loader2, LogOut, Building2, ReceiptText, Users, ListTree, HandCoins, BarChart3, LockKeyhole } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +17,13 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 const NAV_ITEMS = [
-  { href: '/business', label: 'Kế toán DN', icon: Building2 },
+  { href: '/business/vouchers', label: 'Chứng từ', icon: ReceiptText },
+  { href: '/business/partners', label: 'Khách hàng & NCC', icon: Users },
+  { href: '/business/receivables', label: 'Công nợ', icon: HandCoins },
+  { href: '/business/accounts', label: 'Hệ thống tài khoản', icon: ListTree },
+  { href: '/business/trial', label: 'Báo cáo phát sinh', icon: BarChart3 },
+  { href: '/business/periods', label: 'Khóa sổ', icon: LockKeyhole },
+  { href: '/business/profile', label: 'Doanh nghiệp', icon: Building2 },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -120,7 +126,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/business">Doanh nghiệp</Link>
+                  <Link href="/business/profile">Doanh nghiệp</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut} className="text-red-600">
