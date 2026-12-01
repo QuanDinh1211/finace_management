@@ -8,6 +8,7 @@ import type { FinancialAccount } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import BalanceVisibilityButton from '@/components/finance/balance-visibility-button';
 import {
   ResponsiveContainer,
   BarChart,
@@ -44,6 +45,7 @@ export default function DashboardPage() {
   const [monthly, setMonthly] = useState<MonthlyFlow[]>([]);
   const [expenseByGl, setExpenseByGl] = useState<{ name: string; value: number }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [balancesVisible, setBalancesVisible] = useState(false);
 
   useEffect(() => {
     const db = createClient();
@@ -126,11 +128,14 @@ export default function DashboardPage() {
             Tháng {new Date().getMonth() + 1}/{new Date().getFullYear()} · Đơn vị: VND
           </p>
         </div>
-        <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
-          <Link href="/transactions">
-            Thêm giao dịch <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <BalanceVisibilityButton visible={balancesVisible} onToggle={() => setBalancesVisible(value => !value)} />
+          <Button asChild className="bg-emerald-600 hover:bg-emerald-700">
+            <Link href="/transactions">
+              Thêm giao dịch <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Metric cards */}
@@ -138,7 +143,7 @@ export default function DashboardPage() {
         <MetricCard
           icon={<Wallet className="h-5 w-5" />}
           label="Tổng tiền các tài khoản"
-          value={formatVND(stats.totalAsset)}
+          value={balancesVisible ? formatVND(stats.totalAsset) : '••••••'}
           tone="emerald"
         />
         <MetricCard
@@ -253,7 +258,7 @@ export default function DashboardPage() {
                     <CreditCard className="h-4 w-4 text-slate-400" />
                   </div>
                   <p className="mt-2 text-xl font-semibold tabular-nums text-slate-900">
-                    {formatVND(balances.get(acc.id) ?? 0)}
+                    {balancesVisible ? formatVND(balances.get(acc.id) ?? 0) : '••••••'}
                   </p>
                 </div>
               ))}

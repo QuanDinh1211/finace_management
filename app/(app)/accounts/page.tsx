@@ -6,6 +6,7 @@ import { formatMoneyInput, formatVND, formatDateVN } from '@/lib/format';
 import { ACCOUNT_TYPE_LABELS, type FinancialAccount, type AccountType, type ChartOfAccount } from '@/lib/types';
 import { buildJournalLines, findWalletGl } from '@/lib/accounting/mapping';
 import { Button } from '@/components/ui/button';
+import BalanceVisibilityButton from '@/components/finance/balance-visibility-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -111,6 +112,7 @@ export default function AccountsPage() {
   const [rows, setRows] = useState<AccountRow[]>([]);
   const [coa, setCoa] = useState<ChartOfAccount[]>([]);
   const [loading, setLoading] = useState(true);
+  const [balancesVisible, setBalancesVisible] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<AccountFormState>(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -333,10 +335,11 @@ export default function AccountsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Tài khoản</h1>
           <p className="text-sm text-slate-500">
-            {totals.active} đang hoạt động · Tổng: {formatVND(totals.all)}
+            {totals.active} đang hoạt động · Tổng: {balancesVisible ? formatVND(totals.all) : '••••••'}
           </p>
         </div>
         <div className="flex gap-2">
+          <BalanceVisibilityButton visible={balancesVisible} onToggle={() => setBalancesVisible(value => !value)} />
           <Button
             variant="outline"
             onClick={() => {
@@ -413,7 +416,7 @@ export default function AccountsPage() {
                         <Badge variant="secondary">{ACCOUNT_TYPE_LABELS[row.account_type]}</Badge>
                       </TableCell>
                       <TableCell className="text-right font-semibold tabular-nums">
-                        {formatVND(row.balance)}
+                        {balancesVisible ? formatVND(row.balance) : '••••••'}
                       </TableCell>
                       <TableCell className="text-slate-500">{formatDateVN(row.opened_date)}</TableCell>
                       <TableCell>
@@ -602,7 +605,7 @@ export default function AccountsPage() {
                       .filter((r) => r.is_active)
                       .map((r) => (
                         <SelectItem key={r.id} value={r.id}>
-                          {r.name} ({formatVND(r.balance)})
+                          {r.name} ({balancesVisible ? formatVND(r.balance) : '••••••'})
                         </SelectItem>
                       ))}
                   </SelectContent>
