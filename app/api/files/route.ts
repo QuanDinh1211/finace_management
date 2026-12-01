@@ -1,22 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { mkdir, readFile, rm, writeFile } from 'fs/promises';
-import path from 'path';
 import { currentUser } from '@/lib/server/auth';
+import { database } from '@/lib/server/db';
 
 export const runtime = 'nodejs';
-const ROOT = path.join(process.cwd(), 'data', 'uploads');
-function safePath(userId: string, name: string) {
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
+
+function safeName(userId: string, name: string) {
   if (!name.startsWith(`${userId}/`) || !/^[a-f0-9-]+\/[a-zA-Z0-9._-]+$/.test(name)) throw new Error('Invalid file path');
-  return path.join(ROOT, name);
+  return name;
 }
 
 export async function GET(request: NextRequest) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
-    const filePath = safePath(user.id, request.nextUrl.searchParams.get('path') ?? '');
-    const bytes = await readFile(filePath);
-    return new NextResponse(bytes, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${path.basename(filePath)}"`, 'Cache-Control': 'private, no-store' } });
+    const name = safeName(user.id, request.nextUrl.searchParams.get('path') ?? '');
+    const result = await database().query('select content from document_files where user_id = $1 and path = $2', [user.id, name]);
+    if (!result.rows.length) return NextResponse.json({ error: 'File not found' }, { status: 404 });
+    return new NextResponse(result.rows[0].content, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': `attachment; filename="${name.split('/')[1]}"`, 'Cache-Control': 'private, no-store' } });
   } catch { return NextResponse.json({ error: 'File not found' }, { status: 404 }); }
 }
 
@@ -26,11 +27,9 @@ export async function POST(request: NextRequest) {
   try {
     const form = await request.formData();
     const file = form.get('file');
-    const name = String(form.get('path') ?? '');
-    if (!(file instanceof File) || file.size > 10 * 1024 * 1024) return NextResponse.json({ error: 'Tệp không hợp lệ hoặc vượt quá 10 MB' }, { status: 400 });
-    const filePath = safePath(user.id, name);
-    await mkdir(path.dirname(filePath), { recursive: true });
-    await writeFile(filePath, Buffer.from(await file.arrayBuffer()), { flag: 'wx' });
+    const name = safeName(user.id, String(form.get('path') ?? ''));
+    if (!(file instanceof File) || file.size > MAX_FILE_SIZE) return NextResponse.json({ error: 'Tệp không hợp lệ hoặc vượt quá 4 MB' }, { status: 400 });
+    await database().query('insert into document_files (user_id, path, content) values ($1, $2, $3)', [user.id, name, Buffer.from(await file.arrayBuffer())]);
     return NextResponse.json({ data: { path: name } });
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : 'Upload failed' }, { status: 400 }); }
 }
@@ -40,7 +39,9 @@ export async function DELETE(request: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const body = await request.json();
-    for (const name of body.paths ?? []) await rm(safePath(user.id, String(name)), { force: true });
+    if (!Array.isArray(body.paths)) throw new Error('Invalid paths');
+    const paths = body.paths.map((name: unknown) => safeName(user.id, String(name)));
+    await database().query('delete from document_files where user_id = $1 and path = any($2::text[])', [user.id, paths]);
     return NextResponse.json({ data: true });
   } catch { return NextResponse.json({ error: 'Delete failed' }, { status: 400 }); }
 }
